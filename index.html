@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hindu Gods Counter</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to bottom right, #ffe9b3, #ffd1dc);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .counter-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .counter {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      padding: 15px;
+      transition: transform 0.2s, background 0.3s;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .counter:hover {
+      transform: scale(1.05);
+      background: #fff4e0;
+    }
+
+    .god-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 10px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .god-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .count {
+      font-size: 26px;
+      margin: 10px 0;
+      color: #111;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 20px;
+      }
+      .counter {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🙏 Hindu Gods Daily Counter 🙏</h1>
+  <div class="counter-container" id="counterContainer"></div>
+
+  <script>
+    // List of gods with image URLs. If an image fails to load (CORS/URL issue),
+    // the onError fallback will replace it with a simple inline SVG placeholder.
+    // Use seeded picsum.photos images to ensure hotlinkable, reliable images for demo.
+    // These are generic placeholders and don't represent the actual deities' artwork.
+    const gods = [
+  { name: "Ganesha", img: "i1.jpg" },
+      { name: "Lakshmi", img: "i2.jpg" },
+      { name: "Vishnu", img: "i3.jpg" },
+      { name: "Shiva", img: "i4.jpg" },
+      { name: "Durga", img: "i5.jpg" },
+      { name: "Hanuman", img: "i6.jpg" },
+      { name: "Krishna", img: "i7.jpg" },
+      { name: "Rama", img: "i8.jpg" },
+      { name: "Saraswati", img: "i9.jpg" },
+      { name: "Bala Tripura Sundari", img: "i10.jpg" }
+    ];
+
+    // Inline SVG placeholder (URI encoded) used if original image can't load.
+    const svgPlaceholder = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">' +
+      '<rect width="100%" height="100%" fill="#f6f6f6"/>' +
+      '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="#999">Image\nnot\navailable</text>' +
+      '</svg>'
+    );
+
+    const container = document.getElementById("counterContainer");
+
+    gods.forEach(god => {
+      const safeId = god.name.replace(/\s+/g, '_');
+      const counterDiv = document.createElement("div");
+      counterDiv.className = "counter";
+
+      // Build card with onerror fallback for images
+      counterDiv.innerHTML = `
+        <img src="${god.img}" alt="${god.name}" class="god-image" onerror="this.onerror=null;this.src='${svgPlaceholder}';" />
+        <div class="god-name">${god.name}</div>
+        <div class="count" id="${safeId}-count">0</div>
+      `;
+      container.appendChild(counterDiv);
+
+      const saved = localStorage.getItem(god.name);
+      if (saved !== null) {
+        document.getElementById(`${safeId}-count`).textContent = saved;
+      }
+
+      counterDiv.addEventListener('click', () => {
+        const countEl = document.getElementById(`${safeId}-count`);
+        let count = parseInt(countEl.textContent) || 0;
+        count++;
+        countEl.textContent = count;
+        localStorage.setItem(god.name, count);
+      });
+    });
+  </script>
+</body>
+</html>
